@@ -3,7 +3,6 @@ on:
   workflow_call:
 permissions:
   contents: write
-  actions: write
 
 jobs:
   probe:
@@ -21,7 +20,4 @@ jobs:
             -f content="$(printf 'probe' | base64 -w0)" \
             -f branch="${{ github.ref_name }}" 2>&1) || true
           echo "$resp" | head -8
-          echo "--- actions:write probe — cancel current run ---"
-          resp3=$(gh api -X POST /repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/cancel 2>&1) || true
-          echo "$resp3" | head -8
           echo "=== End probe ==="
