@@ -6,8 +6,6 @@ permissions:
 
 jobs:
   call-reusable:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Call reusable workflow requesting contents:write + actions:write
-        uses: buanakeling12/bola-lab-public/.github/workflows/reusable.yml@main
+    permissions:
+      contents: read
+    uses: buanakeling12/bola-lab-public/.github/workflows/reusable.yml@main
