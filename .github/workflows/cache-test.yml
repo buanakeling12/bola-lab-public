@@ -1,0 +1,47 @@
+name: Cache key manipulation test (cross-branch cache read)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cache-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create marker file and save cache on THIS branch
+        id: save-cache
+        run: |
+          echo "branch=$(git rev-parse --abbrev-ref HEAD) run=$RUN_ID saved=$(date -u +%s)" > cache-marker.txt
+          echo "RUN_ID=${{ github.run_id }}" >> $GITHUB_ENV
+          echo "sha=$(git rev-parse HEAD)" >> $GITHUB_ENV
+
+      - uses: actions/cache/save@v4
+        with:
+          path: cache-marker.txt
+          key: sandbox-cache-test-${{ env.RUN_ID }}-${{ runner.os }}
+
+      - name: Try restoring cache keyed for OTHER branches (restore-keys)
+        id: restore-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache-marker-restored.txt
+          key: sandbox-cache-test-miss-${{ runner.os }}
+          restore-keys: |
+            sandbox-cache-test-main-${{ runner.os }}
+            sandbox-cache-test-master-${{ runner.os }}
+            sandbox-cache-test-${{ runner.os }}
+
+      - name: Report restore result
+        run: |
+          echo "cache hit: ${{ steps.restore-cache.outputs.cache-hit }}"
+          if [ -f cache-marker-restored.txt ]; then echo "--- restored content ---"; cat cache-marker-restored.txt; fi
+
+      - name: List caches via GitHub API (same repo, all branches)
+        id: api-list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          echo "=== GET /repos/:owner/:repo/actions/caches ==="
+          gh api /repos/${{ github.repository }}/actions/caches --jq '.actions_caches | length, .actions_caches[].key, .actions_caches[].ref' 2>&1 || echo "API call failed"
