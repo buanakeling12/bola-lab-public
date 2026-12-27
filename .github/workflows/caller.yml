@@ -1,0 +1,13 @@
+name: Caller workflow (contents:read) — permission escalation probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  call-reusable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Call reusable workflow requesting contents:write + actions:write
+        uses: ./.github/workflows/reusable.yml
