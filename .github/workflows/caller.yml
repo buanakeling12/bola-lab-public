@@ -6,4 +6,4 @@ permissions:
 
 jobs:
   call-reusable:
-    uses: ./.github/workflows/reusable.yml
+    uses: buanakeling12/bola-lab-public/.github/workflows/reusable.yml@main
